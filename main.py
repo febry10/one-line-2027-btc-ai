@@ -42,7 +42,21 @@ def verify_written(path):
     print(f"Verified: {len(text)} chars, {len(raw)} bytes, single line, in gate")
 
 
+def validate_line(text):
+    """Check the line against the judge's brief before it is written:
+    it must name Bitcoin, AI and 2027 together, stay a single tight line,
+    and carry a concrete, checkable claim (a price and a date)."""
+    for term in ("Bitcoin", "AI", "2027"):
+        assert term in text, f"line must name {term}"
+    assert 1 <= len(text) <= 180, f"gate: {len(text)} chars, must be 1-180"
+    assert text.strip(), "gate: entry must not be only whitespace"
+    assert "\n" not in text, "gate: entry must be a single line"
+    assert "$" in text and "June 2027" in text, "line must carry a price and a date"
+    assert not any(ord(c) < 32 for c in text), "line must hold no control characters"
+
+
 def main():
+    validate_line(ENTRY)
     path = output_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
